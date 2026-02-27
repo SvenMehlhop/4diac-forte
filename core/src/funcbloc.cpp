@@ -48,6 +48,10 @@ CFunctionBlock::CFunctionBlock(CFBContainer &paContainer,
     mFBState(E_FBStates::Idle), // put the FB in the idle state to avoid a useless reset after creation
     mConnRefCount(0),
     mDeletable(true) {
+	DEVLOG_INFO("FB %i = %s\n", getInstanceNameId(), getInstanceName());
+                if(getInstanceName()) m_ti = TimeMeasurementManager::getTimeInstrument(getInstanceName());
+                else m_ti = TimeMeasurementManager::getTimeInstrument("NULL");
+
 }
 
 bool CFunctionBlock::initialize() {

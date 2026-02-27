@@ -30,6 +30,10 @@
 #include "forte/eventconn.h"
 #include "forte/util/devlog.h"
 #include "forte/stringid.h"
+#include "forte/stringid.h"
+
+
+#include "measurement/time_measurements.h"
 
 #include <bitset>
 
@@ -222,8 +226,12 @@ namespace forte {
        * \param paExecEnv Event chain execution environment the FB will be executed in (used for adding output events).
        */
       void receiveInputEvent(TEventID paEIID, CEventChainExecutionThread *paExecEnv) {
-        FORTE_TRACE("InputEvent: Function Block (%s) got event: %d (maxid: %d)\n", getInstanceNameId().data(), paEIID,
-                    getFBInterfaceSpec().getNumEIs() - 1);
+        //FORTE_TRACE("InputEvent: Function Block (%s) got event: %d (maxid: %d)\n", getInstanceNameId().data(), paEIID,
+		      FORTE_TRACE("InputEvent: Function Block (%s) got event: %d (maxid: %d)\n", CStringDictionary::getInstance().get(getInstanceNameId()), paEIID, getFBInterfaceSpec().mNumEIs - 1);
+
+	m_ti->track_event(paEIID, TimeInstrument::IN);
+
+
 
 #ifdef FORTE_TRACE_CTF
         traceInputEvent(paEIID);
@@ -389,6 +397,8 @@ namespace forte {
       }
 
     protected:
+
+ TimeInstrument *m_ti = nullptr;
       /*!\brief The main constructor for a function block.
        *
        * \param paContainer      FB container this function block is contained in (mainly necessary for management
@@ -405,8 +415,13 @@ namespace forte {
        * \param paExecEnv Event chain execution environment where the event will be sent to.
        */
       void sendOutputEvent(TEventID paEO, CEventChainExecutionThread *const paECET) {
-        FORTE_TRACE("OutputEvent: Function Block sending event: %d (maxid: %d)\n", paEO,
-                    getFBInterfaceSpec().getNumEOs() - 1);
+	        FORTE_TRACE("OutputEvent: Function Block sending event: %d (maxid: %d)\n", paEO, getFBInterfaceSpec().mNumEOs - 1);
+
+
+	          m_ti->track_event(paEO, TimeInstrument::OUT);
+
+
+        //FORTE_TRACE("OutputEvent: Function Block sending event: %d (maxid: %d)\n", paEO,
 
 #ifdef FORTE_TRACE_CTF
         traceOutputEvent(paEO, paECET);
